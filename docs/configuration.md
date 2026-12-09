@@ -19,7 +19,7 @@ credential_sets:
 
 collectors:
   documents:
-    source: locktivity/epack-collector-documents@^0.1
+    source: locktivity/epack-collector-documents@^0.2
     credentials:
       - locktivity_documents
 ```
@@ -41,7 +41,7 @@ access token for the run.
 ```yaml
 collectors:
   documents:
-    source: locktivity/epack-collector-documents@^0.1
+    source: locktivity/epack-collector-documents@^0.2
     config:
       pipeline_id: "<pipeline-id>"
     secrets:
@@ -86,7 +86,7 @@ Plain HTTP endpoint overrides are always rejected.
 ```yaml
 collectors:
   documents:
-    source: locktivity/epack-collector-documents@^0.1
+    source: locktivity/epack-collector-documents@^0.2
     config:
       pipeline_id: "<pipeline-id>"
       insecure_endpoint: "https://api.example.com"
