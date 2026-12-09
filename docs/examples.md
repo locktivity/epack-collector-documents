@@ -15,7 +15,7 @@ credential_sets:
 
 collectors:
   documents:
-    source: locktivity/epack-collector-documents@^0.1
+    source: locktivity/epack-collector-documents@^0.2
     credentials:
       - locktivity_documents
 ```
@@ -34,7 +34,7 @@ stream: myorg/production
 
 collectors:
   documents:
-    source: locktivity/epack-collector-documents@^0.1
+    source: locktivity/epack-collector-documents@^0.2
     config:
       pipeline_id: "pl_9f8e7d"
     secrets:
