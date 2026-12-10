@@ -56,7 +56,7 @@ type Document struct {
 	Source              string   `json:"source"`
 	Warnings            []string `json:"warnings"`
 	VersionID           string   `json:"version_id"`
-	VersionNumber       int      `json:"version_number"`
+	VersionNumber       *int     `json:"version_number"`
 	SourceRevision      string   `json:"source_revision"`
 	EditorEmail         string   `json:"editor_email"`
 	Checksum            string   `json:"checksum"`
@@ -293,6 +293,11 @@ func (c *Client) CreateSnapshot(ctx context.Context, pipelineID, runKey string) 
 	}
 	if decoded.Documents == nil {
 		return nil, componentsdk.CodeError(componentsdk.CodeInvalidResponse, errors.New("snapshot response has no documents list"))
+	}
+	for i, doc := range *decoded.Documents {
+		if doc.DocumentID == "" {
+			return nil, componentsdk.CodeError(componentsdk.CodeInvalidResponse, fmt.Errorf("snapshot document %d has no document_id", i))
+		}
 	}
 	snapshot := decoded.Snapshot
 	snapshot.Documents = *decoded.Documents

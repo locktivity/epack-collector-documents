@@ -1,0 +1,17 @@
+{
+  "trust": {
+    "question": "Do they pass?",
+    "summary": "Each document selected for the pipeline, with its file, its text in chunks anchored to pages or sheets and rows, and the details Locktivity extracted from it. An index lists every document with its name, source, version, and file digests.",
+    "access": ["Collect documents"]
+  },
+  "audit": {
+    "question": "Where is the gap?",
+    "summary": "The same as trust. The collector writes the same documents and index at every level.",
+    "access": []
+  },
+  "internal": {
+    "question": "Who or what specifically?",
+    "summary": "The same as trust. The collector writes the same documents and index at every level.",
+    "access": []
+  }
+}

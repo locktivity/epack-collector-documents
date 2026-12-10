@@ -11,32 +11,39 @@
       "type": "string",
       "description": "Locktivity snapshot identifier for this captured document set.",
       "x-epack-label": "Snapshot ID",
-      "x-epack-summary": "Locktivity's identifier for the snapshot this index was built from."
+      "x-epack-summary": "Locktivity's identifier for the snapshot this index was built from.",
+      "x-epack-kind": "identifier",
+      "x-epack-topic": "context"
     },
     "pipeline_id": {
       "type": "string",
       "description": "Pipeline whose document selection was captured.",
       "x-epack-label": "Pipeline ID",
-      "x-epack-summary": "The pipeline whose documents the snapshot captured."
+      "x-epack-summary": "The pipeline whose documents the snapshot captured.",
+      "x-epack-kind": "identifier"
     },
     "run_key": {
       "type": "string",
       "description": "Stable run identity used to make retries repeatable.",
       "x-epack-label": "Run key",
-      "x-epack-summary": "Identifies the run, so a retry of the run gets the same snapshot back."
+      "x-epack-summary": "Identifies the run, so a retry of the run gets the same snapshot back.",
+      "x-epack-kind": "identifier"
     },
     "digest": {
       "type": "string",
       "description": "Server-provided digest of the captured snapshot manifest.",
       "x-epack-label": "Snapshot digest",
-      "x-epack-summary": "Digest of the snapshot's manifest, as Locktivity recorded it."
+      "x-epack-summary": "Digest of the snapshot's manifest, as Locktivity recorded it.",
+      "x-epack-kind": "identifier"
     },
     "captured_at": {
       "type": "string",
       "format": "date-time",
       "description": "Timestamp when Locktivity captured the snapshot.",
       "x-epack-label": "Captured at",
-      "x-epack-summary": "When the snapshot of the library was captured."
+      "x-epack-summary": "When the snapshot of the library was captured.",
+      "x-epack-kind": "date",
+      "x-epack-topic": "context"
     },
     "documents": {
       "type": "array",
@@ -44,7 +51,8 @@
         "$ref": "#/$defs/Document"
       },
       "x-epack-label": "Documents",
-      "x-epack-summary": "One entry for each document in the snapshot, including documents with no file yet."
+      "x-epack-summary": "One entry for each document in the snapshot, including documents with no file yet.",
+      "x-epack-topic": "change_management"
     }
   },
   "$defs": {
@@ -58,28 +66,36 @@
           "minLength": 1,
           "description": "Stable document identifier from Locktivity.",
           "x-epack-label": "Document ID",
-          "x-epack-summary": "Locktivity's identifier for the document. The document's files sit in a folder with this name."
+          "x-epack-summary": "Locktivity's identifier for the document. The document's files sit in a folder with this name.",
+          "x-epack-kind": "identifier",
+          "x-epack-topic": "context"
         },
         "name": {
           "type": "string",
           "description": "Human-readable document name.",
           "x-epack-label": "Name",
-          "x-epack-summary": "The document's name in the library."
+          "x-epack-summary": "The document's name in the library.",
+          "x-epack-kind": "identifier",
+          "x-epack-topic": "change_management"
         },
         "source": {
           "type": "string",
           "description": "Where the document came from, such as an upload or connected source.",
           "x-epack-label": "Source",
-          "x-epack-summary": "Where the document came from, such as an upload or a file linked from GitHub or Google Drive."
+          "x-epack-summary": "Where the document came from, such as an upload or a file linked from GitHub or Google Drive.",
+          "x-epack-kind": "enum",
+          "x-epack-topic": "change_management"
         },
         "warnings": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "x-epack-kind": "text"
           },
           "description": "Document-specific warnings, such as a selected document with no file yet.",
           "x-epack-label": "Warnings",
-          "x-epack-summary": "Notices about this document, such as that it has no file yet or that its text is incomplete."
+          "x-epack-summary": "Notices about this document, such as that it has no file yet or that its text is incomplete.",
+          "x-epack-topic": "change_management"
         },
         "version_number": {
           "type": ["integer", "null"],
@@ -88,7 +104,9 @@
           "x-epack-label": "Version",
           "x-epack-summary": "The version of the document captured in this pack.",
           "x-epack-method": "Copies the document's version number from the snapshot. It is null when the snapshot has no version for the document.",
-          "x-epack-null": "The snapshot did not identify a version of the document."
+          "x-epack-null": "The snapshot did not identify a version of the document.",
+          "x-epack-kind": "count",
+          "x-epack-topic": "change_management"
         },
         "document_type": {
           "type": ["string", "null"],
@@ -96,7 +114,9 @@
           "description": "Typed metadata schema Locktivity recognized for this document.",
           "x-epack-label": "Type",
           "x-epack-summary": "The document's type, given as the schema ID of its metadata file, such as evidencepack/soc2-report@v1 for a SOC 2 report.",
-          "x-epack-null": "Locktivity has not recognized a document type."
+          "x-epack-null": "Locktivity has not recognized a document type.",
+          "x-epack-kind": "enum",
+          "x-epack-topic": "change_management"
         },
         "file": {
           "anyOf": [{ "$ref": "#/$defs/FilePointer" }, { "type": "null" }],
@@ -138,18 +158,21 @@
           "pattern": "^artifacts/[a-z0-9][a-z0-9._-]*/[^/]+/.+$",
           "description": "Pack-local path to the staged document file, in the run's folder. That is artifacts/documents/ unless the run is configured under another name.",
           "x-epack-label": "Path",
-          "x-epack-summary": "Where the file sits in the pack."
+          "x-epack-summary": "Where the file sits in the pack.",
+          "x-epack-kind": "identifier"
         },
         "digest": {
           "$ref": "#/$defs/SHA256Digest",
           "x-epack-label": "Digest",
-          "x-epack-summary": "SHA-256 digest of the file, checked against the snapshot's checksum."
+          "x-epack-summary": "SHA-256 digest of the file, checked against the snapshot's checksum.",
+          "x-epack-kind": "identifier"
         },
         "content_type": {
           "type": "string",
           "description": "Server-provided content type for the staged document file.",
           "x-epack-label": "Content type",
-          "x-epack-summary": "The file's content type, as Locktivity recorded it."
+          "x-epack-summary": "The file's content type, as Locktivity recorded it.",
+          "x-epack-kind": "identifier"
         },
         "byte_size": {
           "type": "integer",
@@ -157,7 +180,8 @@
           "description": "Server-provided byte size for the staged document file.",
           "x-epack-label": "Size in bytes",
           "x-epack-summary": "The file's size in bytes, as Locktivity recorded it.",
-          "x-epack-method": "Copies the file's size from the snapshot. A shipped file with no size in the snapshot gets the native file's size."
+          "x-epack-method": "Copies the file's size from the snapshot. A shipped file with no size in the snapshot gets the native file's size.",
+          "x-epack-kind": "count"
         }
       }
     },
@@ -171,12 +195,14 @@
           "pattern": "^artifacts/[a-z0-9][a-z0-9._-]*/[^/]+/text\\.json$",
           "description": "Pack-local path to the extracted text artifact, in the run's folder. That is artifacts/documents/ unless the run is configured under another name.",
           "x-epack-label": "Path",
-          "x-epack-summary": "Where the text file sits in the pack."
+          "x-epack-summary": "Where the text file sits in the pack.",
+          "x-epack-kind": "identifier"
         },
         "digest": {
           "$ref": "#/$defs/SHA256Digest",
           "x-epack-label": "Digest",
-          "x-epack-summary": "SHA-256 digest of the text file, checked against the snapshot's checksum."
+          "x-epack-summary": "SHA-256 digest of the text file, checked against the snapshot's checksum.",
+          "x-epack-kind": "identifier"
         }
       }
     },
@@ -190,7 +216,8 @@
           "pattern": "^artifacts/[a-z0-9][a-z0-9._-]*/[^/]+/metadata\\.json$",
           "description": "Pack-local path to the typed metadata artifact, in the run's folder. That is artifacts/documents/ unless the run is configured under another name.",
           "x-epack-label": "Path",
-          "x-epack-summary": "Where the metadata file sits in the pack."
+          "x-epack-summary": "Where the metadata file sits in the pack.",
+          "x-epack-kind": "identifier"
         }
       }
     },

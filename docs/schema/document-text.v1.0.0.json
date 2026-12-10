@@ -19,7 +19,8 @@
       },
       "description": "Ordered text chunks extracted from the document.",
       "x-epack-label": "Text chunks",
-      "x-epack-summary": "The document's text in the order it was extracted."
+      "x-epack-summary": "The document's text in the order it was extracted.",
+      "x-epack-topic": "context"
     }
   },
   "additionalProperties": true,
@@ -33,14 +34,16 @@
           "minimum": 0,
           "description": "Stable chunk index within the extracted text artifact.",
           "x-epack-label": "Chunk number",
-          "x-epack-summary": "The chunk's position in the extracted text, counting from 0."
+          "x-epack-summary": "The chunk's position in the extracted text, counting from 0.",
+          "x-epack-kind": "identifier"
         },
         "page": {
           "type": "integer",
           "minimum": 1,
           "description": "One-based page number when the source document has pages.",
           "x-epack-label": "Page",
-          "x-epack-summary": "The page the chunk comes from, counting from 1."
+          "x-epack-summary": "The page the chunk comes from, counting from 1.",
+          "x-epack-kind": "identifier"
         },
         "sheet": {
           "type": "string",
@@ -53,7 +56,8 @@
           "minimum": 1,
           "description": "One-based row number when the source document is a spreadsheet.",
           "x-epack-label": "Row",
-          "x-epack-summary": "The spreadsheet row the chunk comes from, counting from 1."
+          "x-epack-summary": "The spreadsheet row the chunk comes from, counting from 1.",
+          "x-epack-kind": "identifier"
         },
         "text": {
           "type": "string",

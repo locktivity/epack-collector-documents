@@ -111,6 +111,7 @@ func TestCreateSnapshotClassifiesErrors(t *testing.T) {
 		{"pipeline outside the account", `{"errors":["Couldn't find EvidencePacks::Pipeline"],"code":"NOT_FOUND"}`, http.StatusNotFound, componentsdk.CodeConfigInvalid, "NOT_FOUND", "Couldn't find EvidencePacks::Pipeline"},
 		{"server error", `oops`, http.StatusBadGateway, componentsdk.CodeVendorError, "", "oops"},
 		{"no documents list", `{"id":"snap-1"}`, http.StatusCreated, componentsdk.CodeInvalidResponse, "", "no documents list"},
+		{"document without an id", `{"id":"snap-1","documents":[{"name":"Policy","source":"upload","warnings":[]}]}`, http.StatusCreated, componentsdk.CodeInvalidResponse, "", "no document_id"},
 		{"truncated body", `{"id":"snap-1","docu`, http.StatusCreated, componentsdk.CodeInvalidResponse, "", "decoding snapshot response"},
 	}
 	for _, tc := range cases {
