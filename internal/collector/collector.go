@@ -69,6 +69,9 @@ type StagedFile struct {
 	PackPath    string
 	DisplayName string
 	Schema      string
+	// ByteSize is the size of the file as downloaded, whose checksum the
+	// snapshot vouches for.
+	ByteSize int64
 }
 
 // MetadataArtifact is a document's typed metadata, staged as a JSON file in
@@ -268,6 +271,13 @@ type documentArtifacts struct {
 
 func (r *collectionRun) collectDocument(ctx context.Context, index int, doc locktivity.Document) DocumentIndexEntry {
 	entry := indexEntry(doc)
+	if doc.VersionID != "" && doc.VersionNumber == nil {
+		r.cfg.Recorder.NotCollected(componentsdk.Location{
+			Path:    DocumentIndexPackPath,
+			Pointer: fmt.Sprintf("/documents/%d/version_number", index),
+		}, componentsdk.CodeError(componentsdk.CodeInvalidResponse, errors.New("snapshot manifest lists a version with no version number")))
+		entry.leftOut = append(entry.leftOut, "version_number")
+	}
 	if doc.FileURL == "" { // LINT-ALLOW: branch only, fetch URL is never emitted
 		r.withoutFile = append(r.withoutFile, doc.Name)
 		return entry
@@ -351,7 +361,7 @@ func (r *collectionRun) stage(ctx context.Context, doc locktivity.Document, plan
 		Path:        file.PackPath,
 		Digest:      "sha256:" + digest,
 		ContentType: doc.ArtifactContentType,
-		ByteSize:    artifactByteSize(doc),
+		ByteSize:    file.ByteSize,
 	}
 
 	var sourcePackPath string
@@ -365,7 +375,7 @@ func (r *collectionRun) stage(ctx context.Context, doc locktivity.Document, plan
 			Path:        source.PackPath,
 			Digest:      "sha256:" + digest,
 			ContentType: doc.ContentType,
-			ByteSize:    doc.ByteSize,
+			ByteSize:    source.ByteSize,
 		}
 	}
 
@@ -449,14 +459,7 @@ func (r *collectionRun) leaveOut(index int, doc locktivity.Document, plan docume
 			Pointer: fmt.Sprintf("/documents/%d/%s", index, field),
 		}, err)
 	}
-	entry.leftOut = pointers
-}
-
-func artifactByteSize(doc locktivity.Document) int64 {
-	if doc.ArtifactByteSize > 0 {
-		return doc.ArtifactByteSize
-	}
-	return doc.ByteSize
+	entry.leftOut = append(entry.leftOut, pointers...)
 }
 
 func indexEntry(doc locktivity.Document) DocumentIndexEntry {
@@ -470,9 +473,7 @@ func indexEntry(doc locktivity.Document) DocumentIndexEntry {
 		Source:     doc.Source,
 		Warnings:   warnings,
 	}
-	if doc.VersionID != "" {
-		entry.VersionNumber = &doc.VersionNumber
-	}
+	entry.VersionNumber = doc.VersionNumber
 	if doc.DocumentType != "" {
 		entry.DocumentType = &doc.DocumentType
 	}
@@ -521,7 +522,7 @@ func fetchVerified(ctx context.Context, stager Stager, client SnapshotClient, op
 		return StagedFile{}, "", "", fmt.Errorf("staging %q: %w", relPath, err)
 	}
 
-	digest, _, err := client.Download(ctx, op, url, file)
+	digest, size, err := client.Download(ctx, op, url, file)
 	closeErr := file.Close()
 	if err != nil {
 		if closeErr != nil {
@@ -544,6 +545,7 @@ func fetchVerified(ctx context.Context, stager Stager, client SnapshotClient, op
 		PackPath:    artifactPackPath(name),
 		DisplayName: displayName,
 		Schema:      schema,
+		ByteSize:    size,
 	}, digest, file.Name(), nil
 }
 

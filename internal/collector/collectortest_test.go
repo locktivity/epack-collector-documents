@@ -107,10 +107,9 @@ func TestCollectorKit(t *testing.T) {
 		Required:    []string{locktivity.OpCreateToken, locktivity.OpCreateSnapshot},
 		Semantics:   kitSemantics,
 		Operations:  kitOperations,
-		Insensitive: []string{locktivity.OpCreateToken},
-		// Each download is a file whose bytes must match the snapshot's
-		// checksum, so the order of its lists is fixed.
-		Ordered: []string{locktivity.FileDownload.Name, locktivity.SourceDownload.Name, locktivity.TextDownload.Name},
+		Waivers:     kitWaivers(),
+		Populations: kitPopulations,
+		Omissions:   kitOmissions,
 	})
 }
 
@@ -126,6 +125,38 @@ func kitSpec() componentsdk.CollectorSpec {
 		}
 	}
 	return spec
+}
+
+const kitWaiverExpires = "2027-12-10"
+
+// kitPopulations is the library list: a snapshot of an empty library has
+// no documents.
+var kitPopulations = []collectortest.Population{{
+	Operation: locktivity.OpCreateSnapshot,
+	List:      "/documents",
+	Reason:    "The snapshot lists every document in the pipeline's library, so an empty list is an empty library.",
+}}
+
+// kitOmissions are the download URLs the snapshot sends as null for a file
+// the document does not have: Locktivity's DocumentSnapshot serializer mints
+// a URL only for a servable version's file and rendered source.
+var kitOmissions = []collectortest.Omission{
+	{Operation: locktivity.OpCreateSnapshot, Field: "/documents/*/file_url", Reason: "A null file_url means the document has no servable file yet. The index then has no file pointer, and the run lists the document under No file yet."},
+	{Operation: locktivity.OpCreateSnapshot, Field: "/documents/*/source_url", Reason: "A null source_url means the document's file was not rendered from a source, so there is no source file to point to."},
+}
+
+// kitWaivers are the checks both suites soften.
+func kitWaivers() []collectortest.Waiver {
+	// Each download is a file whose bytes must match the snapshot's
+	// checksum, so the order of its lists is fixed.
+	const ordered = "Each download is a file whose bytes must match the snapshot's checksum, so the snapshot fixes the order of the files it lists."
+	return []collectortest.Waiver{
+		{Check: collectortest.WaiveRecording, Subject: "documents", Reason: "epack-collector-sandboxes has no sandbox for this collector yet: it reads a Locktivity account's document library, and no test account's snapshot has been recorded.", Expires: kitWaiverExpires},
+		{Check: collectortest.WaiveInsensitive, Subject: locktivity.OpCreateToken, Reason: "This call is the sign-in. Its answer decides only whether the run starts and which token later calls send, so no value in the artifacts changes with it.", Expires: kitWaiverExpires},
+		{Check: collectortest.WaiveOrdered, Subject: locktivity.FileDownload.Name, Reason: ordered, Expires: kitWaiverExpires},
+		{Check: collectortest.WaiveOrdered, Subject: locktivity.SourceDownload.Name, Reason: ordered, Expires: kitWaiverExpires},
+		{Check: collectortest.WaiveOrdered, Subject: locktivity.TextDownload.Name, Reason: ordered, Expires: kitWaiverExpires},
+	}
 }
 
 // TestCollectorKitUnderAnotherName runs the clean scenario configured as
@@ -150,7 +181,8 @@ func TestCollectorKitUnderAnotherName(t *testing.T) {
 		Required:    []string{locktivity.OpCreateToken, locktivity.OpCreateSnapshot},
 		Semantics:   kitSemantics,
 		Operations:  kitOperations,
-		Insensitive: []string{locktivity.OpCreateToken},
-		Ordered:     []string{locktivity.FileDownload.Name, locktivity.SourceDownload.Name, locktivity.TextDownload.Name},
+		Waivers:     kitWaivers(),
+		Populations: kitPopulations,
+		Omissions:   kitOmissions,
 	})
 }

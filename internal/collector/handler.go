@@ -32,6 +32,7 @@ func Spec(version, commit string) componentsdk.CollectorSpec {
 		Timeout:     limits.CollectorTimeout,
 		Schemas:     schema.Schemas(),
 		TraceMap:    schema.TraceMap,
+		Levels:      schema.Levels,
 		// A metadata file's schema ID is its document's type in Locktivity,
 		// so Writes lists only the index and text schemas.
 		Writes: []string{DocumentIndexSchema, DocumentTextSchema},

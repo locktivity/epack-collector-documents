@@ -126,7 +126,7 @@ func TestCollectStagesVerifiedFiles(t *testing.T) {
 			Name:             "Information security policy",
 			Source:           "github",
 			VersionID:        "ver-1",
-			VersionNumber:    3,
+			VersionNumber:    new(3),
 			Checksum:         "source-checksum",
 			ArtifactPath:     "documents/information-security-policy.pdf",
 			ArtifactChecksum: digestOf(pdf),
@@ -167,6 +167,7 @@ func TestCollectIndexOmitsFileURLs(t *testing.T) {
 			Name:             "Policy",
 			Source:           "upload",
 			VersionID:        "ver-1",
+			VersionNumber:    new(1),
 			ArtifactPath:     "documents/policy.pdf",
 			ArtifactChecksum: digestOf(pdf),
 			FileURL:          "https://files.example/secret-signed-url",
@@ -198,6 +199,7 @@ func TestCollectStagesNativeSourceForRenderedDocuments(t *testing.T) {
 			Name:                "Access control policy",
 			Source:              "github",
 			VersionID:           "ver-1",
+			VersionNumber:       new(1),
 			Checksum:            digestOf(source),
 			ByteSize:            int64(len(source)),
 			ContentType:         "text/markdown",
@@ -339,6 +341,7 @@ func TestCollectLeavesOutADocumentThatFailsItsChecksum(t *testing.T) {
 			DocumentID:       "doc-1",
 			Name:             "Tampered",
 			VersionID:        "ver-1",
+			VersionNumber:    new(1),
 			ArtifactPath:     "documents/tampered.pdf",
 			ArtifactChecksum: strings.Repeat("0", 64),
 			FileURL:          "https://files.example/tampered",
@@ -381,11 +384,12 @@ func TestCollectRemovesStagedFileAfterDownloadError(t *testing.T) {
 func TestCollectLeavesOutADocumentWithoutAChecksum(t *testing.T) {
 	client := &fakeClient{
 		snapshot: snapshotWith(locktivity.Document{
-			DocumentID:   "doc-1",
-			Name:         "No checksum",
-			VersionID:    "ver-1",
-			ArtifactPath: "documents/no-checksum.pdf",
-			FileURL:      "https://files.example/x",
+			DocumentID:    "doc-1",
+			Name:          "No checksum",
+			VersionID:     "ver-1",
+			VersionNumber: new(1),
+			ArtifactPath:  "documents/no-checksum.pdf",
+			FileURL:       "https://files.example/x",
 		}),
 		files: map[string][]byte{"https://files.example/x": []byte("bytes")},
 	}
@@ -395,6 +399,28 @@ func TestCollectLeavesOutADocumentWithoutAChecksum(t *testing.T) {
 	expectLeftOut(t, output, gaps, 0, componentsdk.CodeInvalidResponse, "no usable checksum", "file")
 }
 
+func TestCollectLeavesOutAMissingVersionNumber(t *testing.T) {
+	file := []byte("policy")
+	client := &fakeClient{
+		snapshot: snapshotWith(locktivity.Document{
+			DocumentID:       "doc-1",
+			Name:             "Policy",
+			VersionID:        "ver-1",
+			ArtifactPath:     "documents/policy.pdf",
+			ArtifactChecksum: digestOf(file),
+			FileURL:          "https://files.example/policy",
+		}),
+		files: map[string][]byte{"https://files.example/policy": file},
+	}
+
+	output, gaps, _ := collect(t, client)
+
+	expectLeftOut(t, output, gaps, 0, componentsdk.CodeInvalidResponse, "no version number", "version_number")
+	if output.Index.Documents[0].File == nil {
+		t.Error("the document's file was left out with its version number")
+	}
+}
+
 func TestCollectLeavesOutDocumentsWithUnsafeArtifactPaths(t *testing.T) {
 	for _, path := range []string{"../escape.pdf", "/abs/path.pdf", ""} {
 		client := &fakeClient{
@@ -402,6 +428,7 @@ func TestCollectLeavesOutDocumentsWithUnsafeArtifactPaths(t *testing.T) {
 				DocumentID:       "doc-1",
 				Name:             "Evil",
 				VersionID:        "ver-1",
+				VersionNumber:    new(1),
 				ArtifactPath:     path,
 				ArtifactChecksum: digestOf([]byte("x")),
 				FileURL:          "https://files.example/evil",
@@ -453,6 +480,7 @@ func TestCollectStagesVerifiedText(t *testing.T) {
 			DocumentID:       "doc-1",
 			Name:             "Acme SOC 2",
 			VersionID:        "ver-1",
+			VersionNumber:    new(1),
 			ArtifactPath:     "documents/acme-soc2.pdf",
 			ArtifactChecksum: digestOf(pdf),
 			FileURL:          "https://files.example/pdf",
