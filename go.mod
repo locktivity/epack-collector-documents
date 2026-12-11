@@ -4,7 +4,7 @@ go 1.27.0
 
 toolchain go1.27.5
 
-require github.com/locktivity/epack v0.14.2
+require github.com/locktivity/epack v0.14.3
 
 require (
 	github.com/aws/smithy-go v1.28.5 // indirect
